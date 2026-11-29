@@ -213,6 +213,14 @@ Environment variables are all optional. See `.env.example`.
 
 Free-tier notes: the instance sleeps after inactivity, so the first load takes about 30 seconds. The JSON store lives on ephemeral disk and reseeds with sample data on each deploy. For durable data add a Render disk mounted at `/var/data` and set `DATA_DIR=/var/data`.
 
+### Vercel
+
+Vercel hosts the frontend only; the Express API needs a long-running server, so keep it on Render.
+
+1. Import the GitHub repo in Vercel. `vercel.json` sets the Vite build and the SPA rewrite.
+2. Optional, for shared data: add the environment variable `VITE_API_URL=https://<your-render-service>.onrender.com` and set `CORS_ORIGIN=https://<your-vercel-app>.vercel.app` on the Render service. Redeploy both.
+3. Without `VITE_API_URL` the app runs in local-storage mode on each device.
+
 Frontend-only alternative: deploy `dist/` as a static site anywhere with a rewrite of `/*` to `/index.html` (`public/_redirects` is included). The app then runs in local mode.
 
 ## Demo guide
