@@ -1,108 +1,277 @@
 # SENTRA
 
-*Safer journeys, stronger communities.* Formerly SafeRoute.
+**Safer journeys, stronger communities.**
+A women's safety platform for public space, piloted on the Kothrud – Karve Nagar – Deccan corridor in Pune.
 
-Women’s safety in public space, built for the Kothrud – Karve Nagar – Deccan corridor: women and gender-diverse commuters report hazards on their routes, compare routes before an evening walk, and hold campuses and ward offices to a public clock on fixes.
+Women and gender-diverse commuters report unlit lanes, broken footpaths and isolated stretches. SENTRA turns those reports into informed route choices for the evening walk home, and into a public, time-stamped to-do list that campuses and ward offices are accountable for.
 
-Community-reported route conditions, preference-based route comparison, and an institution dashboard that tracks whether hazards actually get fixed. Built for the Nerds Room Impact-Driven Hackathon (PS 01, Women Safety & Public Spaces).
+Built for the Nerds Room Impact-Driven Hackathon, problem statement PS 01 (Women · Safety & Public Spaces).
 
-Demo area: Kothrud – Karve Nagar – Deccan corridor, Pune.
+> SENTRA never says a route is safe. It says "fewer reported issues". Every screen carries that disclaimer.
 
-## Run it
+---
 
-```bash
-npm install
-npm run dev
+## Table of contents
+
+1. [The problem](#the-problem)
+2. [What SENTRA does](#what-sentra-does)
+3. [Why it is different](#why-it-is-different)
+4. [Features](#features)
+5. [Tech stack](#tech-stack)
+6. [Architecture](#architecture)
+7. [Condition Score](#condition-score)
+8. [Privacy and responsible design](#privacy-and-responsible-design)
+9. [Run locally](#run-locally)
+10. [Deploy on Render](#deploy-on-render)
+11. [Demo guide](#demo-guide)
+12. [Impact metrics](#impact-metrics)
+13. [What is real and what is simulated](#what-is-real-and-what-is-simulated)
+14. [Project structure](#project-structure)
+15. [Roadmap](#roadmap)
+
+---
+
+## The problem
+
+Women make a calculation every evening: which lane, which hour, which exit. They make it with no reliable information about lighting, footpaths or where help is. Existing safety apps wait for an emergency and offer a panic button. They do nothing for the ordinary 9 pm walk, and nothing fixes the street.
+
+Pune context (press-reported, verify before citing):
+
+- After the October 2025 Bopdev Ghat assault, Pune Police listed 274 isolated spots and asked PMC for lighting and CCTV. Months later, two dozen sensitive locations were still reported dark.
+- Residents allege PMC Care complaints get closed without action or feedback.
+- Emergency response exists: 112, 1091, Pune Police Buddy Cop groups. Everyday information and visible accountability do not.
+
+Report-only apps fade because nothing visibly happens to the report. SENTRA closes that loop.
+
+## What SENTRA does
+
+| For women and gender-diverse commuters | For campuses and ward offices |
+|---|---|
+| Report a route condition in 10 seconds, with no account and no GPS stored | See repeat hazard cells ranked by confirmations and days open |
+| Compare routes by a 0–100 Condition Score that changes between day and night | Acknowledge, mark fixed, and get held to a public clock |
+| Listen to the route, switch to Hindi or Marathi, use high contrast or step-free filters | Approve or dismiss new reports in a moderation queue |
+| Start a journey companion with check-ins and a consent-gated share link | Escalate a repeat cell to PMC Care as a structured complaint in one tap |
+| Find verified help points: helplines, One Stop Centre, hospital, police posts | Simulate repairs in a 3D twin and see the route concern score fall |
+
+## Why it is different
+
+Most safety-map entries are pin-drop apps. SENTRA is built around the specific failure happening in Pune: reports get filed and nothing gets fixed.
+
+1. **Closed-without-action guard.** An institution cannot self-certify a fix. "Mark fixed" moves a report to *Awaiting citizen confirmation*. It stays grey on the map until women who walk there confirm. Two "still broken" taps reopen it and add to a public reopened counter.
+2. **Night-aware scoring.** Lighting and isolated-stretch reports only count between 18:30 and 06:30. A daytime route is not penalised for a night problem, and a 9 pm route is not flattered by daytime data.
+3. **Public scoreboard per ward.** Resolution rate, median time to action, oldest unresolved, times reopened. Institutions pay to see it first and look good on it. That is the business model.
+4. **Escalate with evidence.** One tap turns a repeat hazard cell into a pre-filled PMC Care complaint with confirmation counts and days open. SENTRA feeds the civic channel that already exists instead of replacing it.
+5. **Simulation Twin.** A 3D model of the corridor where a ward officer can switch day, night and low-activity scenarios, click any streetlight, simulate a repair, and watch the route concern score and impact strip update. Clearly labelled simulated data.
+
+## Features
+
+### Map (`/map`)
+- Preset Pune origins and destinations (MIT-WPU, Cummins, SNDT, Fergusson, Vanaz, Nal Stop, Garware, Deccan). Up to three walking alternatives from OSRM.
+- **Condition Score** ring on each route card with five factor pills: lighting, active areas, accessible transport, step-free footpath, help points. "Prioritise" chips reweight the score.
+- "Leaving at" time picker. Night and day badges.
+- Clustered report markers that zoom on click. Pending reports show as dashed rings and do not count until approved.
+- Report sheet: five categories, 140-character note, 7 / 30 / 90-day expiry, grid-cell snapping shown to the user.
+- "I saw this too" confirmations, "Still broken" votes, "Flag as wrong or abusive".
+- Layers: reports, help points, police-listed spots (sample positions for the category Pune Police asked PMC to light).
+- **Listen to route** via Web Speech in the selected language.
+- **Journey companion**: four checkpoints with Play / Next / Reset, check-in timer (15 s demo mode, 10 min real) with an escalation preview that sends nothing, consent-gated trusted-contact share link with expiry and revoke, text pocket card with 112 / 1091 / 181, and "Navigate in Google Maps" through the route's checkpoints.
+- Demo links: `/map?demo=1`, `/map?demo=1&journey=1`.
+
+### Simulation Twin (`/twin`)
+- Interactive 3D corridor (React Three Fiber): campus, metro, roads, lanes, footpaths, 55 streetlights, bus stops, crossings, park, moving bus, pedestrians. Orbit, pan, zoom.
+- Scenarios: Day 14:00, Night 21:00, Low activity 23:15. Each changes lighting, pedestrian count and scoring.
+- 13 clickable hazard assets plus every pole. Status lifecycle: working → reported → acknowledged → awaiting citizen confirmation → repaired, with reopen.
+- Five simulate actions. Before and after route concern score, impact strip, corridor reduction percentage.
+- Three scripted **demo stories** with captions and Auto mode: *A 9 pm walk home*, *Fix the lane*, *Same street, different hour*. Deep links: `/twin?story=walk`, `/twin?story=fix&step=3`, `/twin?story=hour`.
+
+### Help points (`/help`)
+- Women's helplines, One Stop Centre line, 24×7 hospital, police stations and chowki, NGO helpline. Every entry shows its verification source and last-checked date. Entries without a confirmed address get no map pin. No medical advice anywhere.
+
+### Scoreboard (`/scoreboard`)
+- One card per ward office: resolution rate gauge, open count, median time to action, oldest unresolved, reopened by citizens. Ranked.
+
+### Institution dashboard (`/dashboard`)
+- Stats: open, resolved, median time to action, awaiting citizen OK, reopened by citizens.
+- Moderation queue: new reports and re-flagged reports with Approve / Dismiss.
+- Repeat locations ranked for fixing first, with ward name and "Escalate to PMC".
+- Full table with Acknowledge, Mark fixed, Reopen.
+
+### Accessibility and inclusion
+- Drawer: text size A− / A / A+, high contrast, reduced motion, step-free route filter, language.
+- English, Hindi, Marathi on every citizen-facing screen.
+- Skip link, `aria-live` announcements for score changes, keyboard-reachable controls.
+- **Quick Hide**: sidebar button or Esc twice swaps to a plain weather and bus-times screen for shared or watched devices. Esc or double-tap the temperature to return.
+
+## Tech stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Frontend | React 19, Vite 8, JavaScript | Fast scaffold, HMR, small team familiarity |
+| Styling | Tailwind CSS v4 | Design tokens in one CSS file, no runtime cost |
+| 2D map | Leaflet, react-leaflet, OpenStreetMap tiles | Free, no API key, no billing surprises |
+| Routing | OSRM public demo server (foot profile) | Free, returns alternatives as GeoJSON. Cached per pair, straight-line fallback offline |
+| 3D | three.js, @react-three/fiber, @react-three/drei | Lightweight procedural scene that runs on a student laptop |
+| Speech | Web Speech API | Built into the browser, no service |
+| Backend | Node 20+, Express 5, JSON file store | Zero-config, one service, same-origin static serving |
+| Alt. backend | Supabase (optional, `supabase.sql`) | Postgres with row-level security if a team prefers it |
+| Fonts | Quicksand via Google Fonts, system fallback | Rounded, legible at small sizes |
+| Deploy | Render Blueprint (`render.yaml`) | One web service, health check, free tier |
+| Lint | oxlint | Fast, zero config |
+
+No paid APIs. No accounts. No AI models.
+
+## Architecture
+
+```
+Browser (React SPA)
+├── pages/        Home · Map · Twin · Help · Scoreboard · Dashboard · About · Share
+├── components/   RoutePanel · HazardLayer · ReportSheet · JourneyPanel · AccessibilityDrawer · DecoyScreen
+├── lib/
+│   ├── repo.js      data layer: SENTRA API → Supabase → localStorage, with fallback on every call
+│   ├── api.js       REST client, per-browser random client id for flag rate limiting
+│   ├── routing.js   OSRM fetch + cache + haversine
+│   ├── score.js     Condition Score (weights, decay, confirmation weighting)
+│   ├── journey.js   share links (API or local)
+│   ├── a11y.js      settings store, live-region announcer, Web Speech
+│   └── i18n.js      EN / HI / MR dictionary
+└── twin/         data.js (corridor model) · sim.js (pure rules) · Scene.jsx (R3F) · stories.js
+
+server/index.js (Express)
+├── GET/POST /api/reports · PATCH /api/reports/:id · POST /api/reports/:id/flag · POST /api/reset
+├── POST/GET/PUT/DELETE /api/share/:token · GET /api/health
+└── serves dist/ with SPA fallback when present
 ```
 
-Open http://localhost:5173. For a one-link demo of the route comparison at night, open http://localhost:5173/map?demo=1. No API keys needed. Data is stored in the browser (localStorage) and seeded with 25 sample reports on first load.
+Data flow for a report: tap map → `addReport` snaps to a 0.001° grid (~100 m) → stored as `pending` → moderator approves → appears in routing, dashboard metrics and scoreboard → institution marks fixed → `awaiting` → citizens confirm (`resolved`) or object twice (`open`, `reopened_count + 1`).
 
-## Pages
-
-- `/` Landing page with live counters.
-- `/map` Map: pick From and To from preset Pune locations, toggle which report types matter to you, click Compare routes. Up to 3 walking alternatives from OSRM are scored by open reports within 100 m. Click "+ Report", then tap the map to add a report. Click a marker and press "I saw this too" to confirm.
-- `/scoreboard` Public accountability scoreboard per ward office: resolution rate, open, median time to action, oldest unresolved, reopened.
-- `/about` Problem, how it works, privacy, impact metrics, business model (for judges).
-- `/dashboard` Institution view: open reports, resolved count, median time to action, repeat hazard cells. Acknowledge or Resolve reports. Changes show on the map immediately.
-
-## Accountability features
-
-- **Night-aware routing**: a "Leaving at" time on the route panel. Lighting and isolated-stretch reports only count between 18:30 and 06:30.
-- **Closed-without-action guard**: institutions mark a report "fixed", which puts it in *Awaiting citizen OK*. Two "Still broken" taps from citizens reopen it and bump a public reopened counter on the dashboard.
-- **Escalate to PMC**: each repeat hazard cell has a button that copies a structured complaint (cell, categories, confirmations, days open) and opens an X post addressed to PMC Pune.
-
-- **Police-listed spots layer**: toggle on the map. Sample positions for the category of isolated spots Pune Police asked PMC to light. Night routes passing one are flagged.
-- **Marathi toggle**: top-right button switches core UI strings.
-- **Clustered map**: reports group into counts when zoomed out, click a group to zoom in.
-
-## Added in the final sprint
-
-- **Condition Score (0–100)** on every route card with a progress ring and five factor pills: lighting, active areas, accessible transport, step-free footpath, help points. Weights shift between day and night and with the user's "Prioritise" chips. Hazard penalties use confirmation weighting and a 14-day half-life decay. Formula in `src/lib/score.js`.
-- **Moderation**: new reports start as *Pending* (dashed ring on the map, not counted in routes). Any live report can be flagged; two flags from different devices send it back to review. The Institution dashboard has an Approve / Dismiss queue.
-- **Accessibility drawer** (sidebar → Accessibility): text size A− / A / A+, high contrast, reduced motion, step-free route filter, language. "Listen to route" uses Web Speech beside the route cards. Skip link and an aria-live region announce score changes.
-- **Languages**: English, Hindi, Marathi on all citizen-facing screens.
-- **Quick Hide**: sidebar button, or press Esc twice. Shows a plain weather and bus-times screen. Esc or double-tap the temperature to return.
-- **Help points** page: hospital, police stations, One Stop Centre line, NGO helpline, each with verification source and last-checked date, "Preview on map" and Google Maps directions.
-- **Journey companion**: Start journey from a route card. Four checkpoints with Play / Next / Reset, check-in timer (15 s demo mode, 10 min real) with an escalation preview, consent-gated trusted-contact share link with expiry and revoke (`/share/<token>`, same-browser in the prototype), text pocket card with 112 / 1091 / 181, and "Navigate in Google Maps" via the Directions URL API.
-
-- **Simulation Twin** (`/twin`): interactive 3D model of the MIT-WPU → Vanaz corridor (React Three Fiber). Orbit, pan, zoom. Three scenarios (Day 14:00, Night 21:00, Low activity 23:15) change lighting, pedestrians and scoring. 50+ clickable streetlights and 13 hazard assets with a status lifecycle (working → reported → acknowledged → awaiting citizen confirmation → repaired). Five simulate actions, before/after route concern score, impact strip, mini Pune map. All assets are labelled simulated. **Demo stories** (top-right button) are three scripted walkthroughs with captions: *A 9 pm walk home*, *Fix the lane*, *Same street, different hour*. Next or Auto advances them; Back replays to the previous step.
-
-Demo links: `/map?demo=1` (night comparison), `/map?demo=1&journey=1` (companion open with check-ins running), `/?panel=a11y` (drawer open), `/?hide=1` (decoy).
-
-## Privacy by design
-
-- No accounts, no device IDs, no raw GPS. Reports are snapped to a ~100 m grid before saving.
-- Notes are capped at 140 characters. Every report has an expiry date.
-- The UI never says "safe". It says "fewer reported issues".
-
-## Backend and data
-
-Three storage modes, chosen automatically, with localStorage as the fallback for every call:
+Storage modes, chosen automatically:
 
 | Mode | When | Reports | Share links |
 |---|---|---|---|
-| SENTRA API (`server/`) | production build served by the API, or `VITE_API_URL` set | shared across devices | open on any device |
-| Supabase | `VITE_SUPABASE_URL` and key set (run `supabase.sql`) | shared | local only |
-| Local | nothing configured, or the backend is unreachable | this browser | this browser |
+| SENTRA API | production build served by the API, or `VITE_API_URL` set | shared across devices | any device |
+| Supabase | `VITE_SUPABASE_URL` and anon key set | shared | this browser |
+| Local | nothing configured or backend unreachable | this browser | this browser |
 
-The API is a small Express server with a JSON file store. Endpoints: `GET/POST /api/reports`, `PATCH /api/reports/:id`, `POST /api/reports/:id/flag`, `POST /api/reset`, `POST/GET/PUT/DELETE /api/share/:token`, `GET /api/health`. Same privacy rules as the client: grid cells only, 140-character notes, expiry, no identities, flag rate-limit by a random per-browser token.
+## Condition Score
 
-Local development with the backend:
+A 0–100 summary of reported conditions along a route. Higher is better. It is information for choosing between routes, never a safety guarantee.
+
+```
+score = Σ weight[f] × sub[f]   for f in {lighting, active, transport, stepfree, help}
+
+hazard factors:   penalty = Σ severity × timeOfDay × confWeight × decay
+                  sub     = 100 × e^(−0.35 × penalty)
+confWeight        1 confirmation = 1.0 … 5+ = 2.0
+decay             half-life 14 days for hazards, 90 days for help points
+transport         30 + 35 per transit stop within 200 m (step-free stops only when the filter is on)
+help points       30 + 70 × (1 − e^(−0.7 × bonus))
+```
+
+Base weights shift between day and night. "Prioritise" chips multiply a factor by 2.5. The step-free filter multiplies footpath by 3. See [src/lib/score.js](src/lib/score.js).
+
+## Privacy and responsible design
+
+- No accounts, no device identity, no raw GPS. Reports are snapped to a ~100 m grid before they are stored. Notes are capped at 140 characters and the UI asks for no names.
+- Every report expires. Dismissed reports are hidden everywhere.
+- Flag rate limiting uses a random per-browser token, not an identity.
+- Share links carry checkpoint index only, never location. They expire, can be revoked, and are deleted when the journey ends.
+- The escalation preview sends nothing. Nothing in SENTRA contacts anyone automatically.
+- Help points list locations and phone lines only. No medical advice.
+- Categories prioritise fixable infrastructure over labelling neighbourhoods.
+- The app never uses the words "safe route", "safest" or "guaranteed".
+
+## Run locally
 
 ```bash
-npm run server      # API on http://localhost:8787
-npm run dev         # Vite on http://localhost:5173, proxies /api to the server
+git clone https://github.com/Addy-coder786/SENTRA.git
+cd SENTRA
+npm install
+npm run dev          # frontend on http://localhost:5173, local storage mode
 ```
+
+With the backend:
+
+```bash
+npm run server       # API on http://localhost:8787
+npm run dev          # Vite proxies /api to the server
+```
+
+Production build served by the API (what Render runs):
+
+```bash
+npm run build
+npm start            # http://localhost:8787
+```
+
+Environment variables are all optional. See `.env.example`.
 
 ## Deploy on Render
 
-One web service runs the API and serves the built frontend from the same origin, so no CORS or URL configuration is needed.
+1. In Render choose **New +** → **Blueprint** and select this repository.
+2. `render.yaml` creates one web service: `npm ci && npm run build`, start `npm start`, health check `/api/health`.
+3. Open the URL Render gives you.
 
-1. Push this folder to GitHub.
-2. In Render: **New +** → **Blueprint** → select the repo. `render.yaml` creates the service (`npm ci && npm run build`, then `npm start`, health check `/api/health`).
-3. Open the URL Render gives you. Done.
+Free-tier notes: the instance sleeps after inactivity, so the first load takes about 30 seconds. The JSON store lives on ephemeral disk and reseeds with sample data on each deploy. For durable data add a Render disk mounted at `/var/data` and set `DATA_DIR=/var/data`.
 
-Free-tier notes: the instance sleeps after inactivity, so the first load takes about 30 s. The JSON store lives on ephemeral disk and reseeds with sample data on each deploy. For durable data add a Render disk mounted at `/var/data` and set `DATA_DIR=/var/data`.
+Frontend-only alternative: deploy `dist/` as a static site anywhere with a rewrite of `/*` to `/index.html` (`public/_redirects` is included). The app then runs in local mode.
 
-Frontend-only alternative: deploy `dist/` as a Static Site on Render, Netlify or Vercel with a rewrite of `/*` to `/index.html` (`public/_redirects` is included). Without `VITE_API_URL` the app runs in local mode.
+## Demo guide
 
-## What is real vs. simulated
+Two minutes, in this order:
 
-Real: reporting, storage, OSRM routing, scoring, confirmations, dashboard, status loop, time-to-action metric.
-Simulated: the 25 seed reports, a single hardcoded institution, no login.
+1. **Home.** "Most safety apps wait for the emergency. SENTRA works on the ordinary 9 pm walk and makes someone responsible for fixing the street."
+2. **Map** `/map?demo=1`. Route A versus Route B at 21:00 with Condition Scores. Change "Leaving at" to 14:00 and watch lighting drop out. "We never say safe. We say fewer reported issues."
+3. **Report.** Tap the map, submit. Point at the grid-cell note and "Pending review".
+4. **Institution.** Approve it. Mark a repeat-cell report fixed. Back on the map it is grey with a "Still broken" button. Tap twice, it reopens, the counter goes up.
+5. **Twin** `/twin?story=fix`. Press Auto and narrate over the captions for 40 seconds.
+6. **Scoreboard.** "Impact is resolved reports and days to action, not downloads. Free for women. Campuses, PMC wards, PMPML and Maha-Metro pay for the dashboard and the twin."
 
-## Fallbacks
+Likely questions and honest answers:
 
-- OSRM down: last successful routes are cached per pair; otherwise a straight-line pair is drawn and labelled.
-- Database down: localStorage.
-- Deploy down: `npm run dev` and screen share.
+- *Spam?* Pending by default, moderation queue, flag threshold, grid snapping, confirmations, expiry.
+- *Stigmatising neighbourhoods?* Fixable infrastructure categories, 100 m cells, no addresses.
+- *Why would PMC pay?* They already pay for safety audits. This gives them a live, prioritised, measurable queue and a public record of action.
+- *Is the route safe?* No, and the app never says it is.
 
-## Demo script (2 min)
+## Impact metrics
 
-1. "Most safety apps wait for the emergency. Ours works on the ordinary 9 pm walk and makes someone responsible for fixing the street."
-2. MIT-WPU to Vanaz Metro, Compare routes. Route A has 3 open lighting/footpath reports, Route B has none. Point out the route with fewest reported issues. "We never say safe."
-3. + Report, tap a dark lane, submit. Show the grid-cell note.
-4. Set Leaving at 14:00, lighting issues vanish from the scores. Set 21:00, they return.
-5. Dashboard: Mark fixed on a report. Back on the map it is grey with a Still broken button. Tap it twice, it reopens and the Reopened counter goes up.
-6. Dashboard: Escalate to PMC on a repeat cell. Show the pre-filled complaint.
-7. "Impact = reports resolved and days to action, not downloads. Free for students, paid dashboard for campuses, PMC, PMPML, Maha-Metro."
+Measured in the product, all from one table, none of them downloads or screen time:
+
+- Verified reports resolved (resolved and confirmed by 2+ people)
+- Median time to action (report to resolved)
+- Repeat hazard cells addressed (cells with 2+ reports that reached resolved)
+- Reopened by citizens (closed-without-action count, lower is better)
+- User-reported confidence (roadmap: one optional tap after choosing a route)
+
+## What is real and what is simulated
+
+**Working:** reporting with moderation, confirmations and flags, grid-level storage, live OSRM routing, Condition Score, institution dashboard, status loop with citizen confirmation, public scoreboard, accessibility drawer, spoken routes, three languages, Quick Hide, help-points directory, journey companion with share links, Express API, Render deploy, 3D twin with scenarios, actions and stories.
+
+**Simulated:** the sample reports, the twin's corridor geometry and assets, police-listed spot positions, ward boundaries, a single institution with no login. Every such screen says so.
+
+## Project structure
+
+```
+.
+├── server/index.js        Express API + static serving
+├── src/
+│   ├── pages/             route-level screens
+│   ├── components/        shared UI and map widgets
+│   ├── lib/               data layer, scoring, routing, a11y, i18n
+│   ├── twin/              3D simulation model, rules, scene, stories
+│   └── data/              seed reports, verified help points
+├── public/_redirects      SPA rewrite for static hosts
+├── supabase.sql           optional Postgres schema
+├── render.yaml            Render Blueprint
+└── .env.example
+```
+
+## Roadmap
+
+- Month 1: pilot with one campus, field-verify every help point with the ward office, Marathi voice, PWA offline tiles.
+- Month 3: institution logins and multi-tenant dashboards, user-reported confidence metric, Supabase or Postgres in production.
+- Month 6: PMPML and Maha-Metro help-point feeds, real ward polygons, open anonymised data export for civic bodies, independent accessibility audit.
+
+---
+
+Built in Pune. Sample data only. Not a safety guarantee.
