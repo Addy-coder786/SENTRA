@@ -21,7 +21,7 @@ export default function SharePage() {
   return (
     <div className="min-h-dvh wash grid place-items-center p-4">
       <div className="w-full max-w-md rounded-[28px] bg-white/85 soft p-6">
-        <div className="text-[0.6875rem] font-semibold uppercase tracking-wide text-muted">SafeRoute · shared journey</div>
+        <div className="text-[0.6875rem] font-semibold uppercase tracking-wide text-muted">SENTRA · shared journey</div>
         {rec === undefined ? (
           <div className="text-sm text-muted mt-3">Loading…</div>
         ) : !rec ? (

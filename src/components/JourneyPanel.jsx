@@ -85,7 +85,7 @@ export default function JourneyPanel({ route, routeLabel, from, to, progress, se
 
   const where = progress === 0 ? t('at_start') : `${t('checkpoint')} ${progress}/${total} · ${fmtDist(cps[progress - 1].dist)}`
   const pocketText = [
-    'SAFEROUTE POCKET CARD',
+    'SENTRA POCKET CARD',
     ...HELPLINES.map((h) => `${h.num.padEnd(5)} ${h.label}`),
     `Walk: ${from.name} to ${to.name}`,
     `${routeLabel}, ${fmtDist(Math.round(route.distance))}`,

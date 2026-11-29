@@ -11,7 +11,7 @@ const sb = URL && KEY ? createClient(URL, KEY) : null
 const LS_KEY = 'saferoute.reports.v4'
 const FLAGGED_KEY = 'saferoute.flagged' // ids this device already flagged, so one person cannot flag twice
 
-export const backendName = () => (sb ? 'Supabase' : apiEnabled() ? 'SafeRoute API' : 'Local (offline)')
+export const backendName = () => (sb ? 'Supabase' : apiEnabled() ? 'SENTRA API' : 'Local (offline)')
 
 const readLS = () => {
   const raw = localStorage.getItem(LS_KEY)

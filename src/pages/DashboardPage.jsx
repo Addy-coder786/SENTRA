@@ -7,7 +7,7 @@ import { Button, Card, CategoryDot, Pill, Stat, StatusBadge, ago, daysBetween } 
 // the system that already exists instead of replacing it.
 function escalationText(cell) {
   const cats = Object.entries(cell.cats).map(([k, n]) => `${n}× ${CATEGORIES[k].label.toLowerCase()}`).join(', ')
-  return `@PMCPune Repeat hazard reported by ${cell.confirms} residents near ${cell.key} (Kothrud–Karve Nagar–Deccan): ${cats}. Open for ${cell.oldestDays} days, ${cell.open} unresolved. Please assign and share ETA. #SafeRoutePune #PMCCare`
+  return `@PMCPune Repeat hazard reported by ${cell.confirms} residents near ${cell.key} (Kothrud–Karve Nagar–Deccan): ${cats}. Open for ${cell.oldestDays} days, ${cell.open} unresolved. Please assign and share ETA. #SentraPune #PMCCare`
 }
 
 function queueReason(r) {

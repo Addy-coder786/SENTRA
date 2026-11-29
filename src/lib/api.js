@@ -1,4 +1,4 @@
-// REST client for the SafeRoute API. Active when VITE_API_URL is set, or when the app is served by
+// REST client for the SENTRA API. Active when VITE_API_URL is set, or when the app is served by
 // the API itself (same origin). Every call throws on failure so callers can fall back to localStorage.
 const BASE = (import.meta.env.VITE_API_URL || (import.meta.env.PROD && !import.meta.env.VITE_SUPABASE_URL ? '' : null))
 export const apiEnabled = () => BASE !== null && BASE !== undefined

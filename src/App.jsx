@@ -50,8 +50,8 @@ const Logo = () => (
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 1 1 12 0c0 5.7-6 11-6 11z" /><circle cx="12" cy="10" r="2" /></svg>
     </div>
     <div className="leading-tight">
-      <div className="font-semibold text-ink">SafeRoute</div>
-      <div className="text-[0.6875rem] text-muted">Pune pilot</div>
+      <div className="font-semibold text-ink tracking-wide">SENTRA</div>
+      <div className="text-[0.6875rem] text-muted">Safer journeys · Pune</div>
     </div>
   </div>
 )

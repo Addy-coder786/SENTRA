@@ -1,4 +1,4 @@
-// SafeRoute API. Small Express server with a JSON file store so reports and share links persist
+// SENTRA API. Small Express server with a JSON file store so reports and share links persist
 // across devices. Same privacy rules as the client: grid cells only, 140-char notes, expiry, no identities.
 // On Render's free tier the file lives on ephemeral disk and reseeds on redeploy, which is fine for a pilot.
 // Set DATA_DIR to a mounted disk for durable storage.
@@ -103,4 +103,4 @@ if (fs.existsSync(dist)) {
   app.get(/^(?!\/api\/).*/, (_, res) => res.sendFile(path.join(dist, 'index.html')))
 }
 
-app.listen(PORT, () => console.log(`SafeRoute API on :${PORT}, data at ${FILE}`))
+app.listen(PORT, () => console.log(`SENTRA API on :${PORT}, data at ${FILE}`))

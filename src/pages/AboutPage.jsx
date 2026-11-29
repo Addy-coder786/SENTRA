@@ -15,7 +15,7 @@ export default function AboutPage() {
         <div>
           <h1 className="text-3xl font-semibold text-ink tracking-tight">Safer journeys, stronger communities</h1>
           <p className="text-muted mt-2">
-            SafeRoute Pune turns everyday observations about streets into a public, time-stamped queue that institutions are accountable for.
+            SENTRA turns everyday observations about streets into a public, time-stamped queue that institutions are accountable for.
           </p>
           <div className="flex gap-2 mt-4">
             <Link to="/map"><Button>Open the map</Button></Link>

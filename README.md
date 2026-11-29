@@ -1,4 +1,6 @@
-# SafeRoute Pune
+# SENTRA
+
+*Safer journeys, stronger communities.* Formerly SafeRoute.
 
 Women’s safety in public space, built for the Kothrud – Karve Nagar – Deccan corridor: women and gender-diverse commuters report hazards on their routes, compare routes before an evening walk, and hold campuses and ward offices to a public clock on fixes.
 
@@ -59,7 +61,7 @@ Three storage modes, chosen automatically, with localStorage as the fallback for
 
 | Mode | When | Reports | Share links |
 |---|---|---|---|
-| SafeRoute API (`server/`) | production build served by the API, or `VITE_API_URL` set | shared across devices | open on any device |
+| SENTRA API (`server/`) | production build served by the API, or `VITE_API_URL` set | shared across devices | open on any device |
 | Supabase | `VITE_SUPABASE_URL` and key set (run `supabase.sql`) | shared | local only |
 | Local | nothing configured, or the backend is unreachable | this browser | this browser |
 
