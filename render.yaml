@@ -2,7 +2,7 @@
 # Deploy: push to GitHub, then in Render choose "New +" → "Blueprint" and point it at this repo.
 services:
   - type: web
-    name: sentra-pune
+    name: sentra
     runtime: node
     plan: free
     buildCommand: npm ci && npm run build
